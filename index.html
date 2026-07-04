@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimetika - Efecto Proximidad · AKG C414</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crema:#FDF8F3;
+  --terracota:#B85C50;
+  --salvia:#9BB08F;
+  --madera:#A67B5B;
+  --tinta:#2C2420;
+  --papel:#FFFCF8;
+  --raya:rgba(44,36,32,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--crema);color:var(--tinta);}
+body{font-family:"DM Sans",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;padding:28px 20px 40px;}
+.marco{max-width:1180px;margin:0 auto;}
+header{margin-bottom:26px;}
+.marca{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:0.22em;text-transform:uppercase;color:var(--madera);display:inline-flex;align-items:center;gap:10px;}
+.marca::before{content:"";width:26px;height:2px;background:var(--terracota);display:inline-block;}
+h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-0.02em;margin:12px 0 6px;line-height:1.05;}
+.bajada{max-width:660px;color:rgba(44,36,32,0.72);font-size:16px;}
+.tablero{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start;}
+.panel{background:var(--papel);border:1px solid var(--raya);border-radius:16px;padding:20px 22px;box-shadow:0 1px 0 rgba(255,255,255,0.7) inset,0 14px 30px -22px rgba(44,36,32,0.55);}
+.rotulo{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--madera);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.rotulo .pill{background:rgba(184,92,80,0.12);color:var(--terracota);padding:3px 9px;border-radius:20px;letter-spacing:0.08em;}
+.lienzo-caja{width:100%;position:relative;}
+#lienzoRespuesta{width:100%;height:346px;display:block;}
+#lienzoEscena{width:100%;height:226px;display:block;border-radius:12px;background:linear-gradient(180deg,#FBF4EC,#F1E4D6);}
+.cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+.cifra{border:1px solid var(--raya);border-radius:11px;padding:11px 13px;background:var(--crema);}
+.cifra .clave{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--madera);}
+.cifra .valor{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;color:var(--tinta);margin-top:3px;}
+.cifra .valor small{font-size:12px;font-weight:400;color:rgba(44,36,32,0.55);}
+.bloque{margin-top:22px;}
+.bloque:first-child{margin-top:0;}
+.linea-control{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;}
+.linea-control span:first-child{font-weight:500;font-size:15px;}
+.numero-grande{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:24px;color:var(--terracota);}
+.numero-grande small{font-size:13px;color:rgba(44,36,32,0.5);font-weight:400;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--terracota),var(--madera));outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--papel);border:3px solid var(--terracota);box-shadow:0 3px 8px -2px rgba(44,36,32,0.5);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--papel);border:3px solid var(--terracota);cursor:pointer;}
+input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(184,92,80,0.35);}
+.escala-mini{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:10px;color:rgba(44,36,32,0.5);margin-top:6px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;padding:8px 13px;border-radius:9px;border:1px solid var(--raya);background:var(--crema);color:var(--tinta);cursor:pointer;transition:background .16s,border-color .16s,color .16s;}
+.chip:hover{border-color:var(--madera);}
+.chip:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(184,92,80,0.35);}
+.chip.activo{background:var(--terracota);border-color:var(--terracota);color:var(--papel);}
+.chip.chico{font-size:12px;padding:7px 14px;font-family:"JetBrains Mono",monospace;letter-spacing:0.04em;}
+.fila-audio{display:flex;align-items:center;gap:14px;}
+.boton-sonar{font-family:"DM Sans",sans-serif;font-size:15px;font-weight:700;padding:12px 22px;border-radius:11px;border:none;cursor:pointer;background:var(--tinta);color:var(--crema);display:inline-flex;align-items:center;gap:9px;transition:transform .12s,background .16s;}
+.boton-sonar:hover{background:#443a33;}
+.boton-sonar:active{transform:translateY(1px);}
+.boton-sonar:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(184,92,80,0.35);}
+.boton-sonar.andando{background:var(--terracota);}
+.punto-vivo{width:9px;height:9px;border-radius:50%;background:var(--salvia);}
+.boton-sonar.andando .punto-vivo{background:var(--crema);animation:latir 1s ease-in-out infinite;}
+@keyframes latir{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.35;transform:scale(.7);}}
+.volumen-caja{flex:1;}
+.pista{margin-top:16px;padding:12px 14px;border-radius:11px;background:rgba(155,176,143,0.16);border-left:3px solid var(--salvia);font-size:13.5px;color:rgba(44,36,32,0.82);}
+footer{margin-top:26px;font-size:12px;color:rgba(44,36,32,0.5);font-family:"JetBrains Mono",monospace;line-height:1.7;}
+@media (max-width:860px){.tablero{grid-template-columns:1fr;}#lienzoRespuesta{height:290px;}}
+@media (prefers-reduced-motion:reduce){.boton-sonar.andando .punto-vivo{animation:none;}}
+</style>
+</head>
+<body>
+<div class="marco">
+  <header>
+    <div class="marca">Mimetika · Herramientas de Representación</div>
+    <h1>Efecto Proximidad — AKG C414</h1>
+    <p class="bajada">Aproximación a la respuesta del AKG C414, en función de la distancia a la fuente sonora caracterizado por sus cinco patrones polares.</p>
+  </header>
+
+  <div class="tablero">
+    <section class="panel">
+      <div class="rotulo"><span>Respuesta en Frecuencia</span><span class="pill" id="etiquetaPatron">Cardioide · XLII</span></div>
+      <div class="lienzo-caja"><canvas id="lienzoRespuesta"></canvas></div>
+      <div class="cifras">
+        <div class="cifra"><div class="clave">Comportamiento en 100 Hz</div><div class="valor" id="valorRealce">0.0<small> dB</small></div></div>
+        <div class="cifra"><div class="clave">Frec. de Referencia</div><div class="valor" id="valorEsquina">&mdash;</div></div>
+        <div class="cifra"><div class="clave">Distancia</div><div class="valor" id="valorDistanciaCifra">15<small> cm</small></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="rotulo"><span>Fuente Sonora y Dispositivo Transductor</span></div>
+      <canvas id="lienzoEscena"></canvas>
+
+      <div class="bloque">
+        <div class="linea-control"><span>Distancia</span><span class="numero-grande" id="valorDistancia">15<small> cm</small></span></div>
+        <input type="range" id="deslizadorDistancia" min="2" max="200" step="1" value="15" aria-label="Distancia entre la fuente sonora y el transductor, expresada en centimetros">
+        <div class="escala-mini"><span>2 cm · se asume minima distancia</span><span>200 cm · lejano</span></div>
+      </div>
+
+      <div class="bloque">
+        <div class="linea-control"><span>Patrón polar</span></div>
+        <div class="chips" id="cajaPatrones"></div>
+      </div>
+
+      <div class="bloque">
+        <div class="linea-control"><span>Carácter del Micrófono</span></div>
+        <div class="chips" id="cajaCaracter"></div>
+      </div>
+
+      <div class="bloque">
+        <div class="linea-control"><span>Modulo de Audio - Señal de Control (Ruido Rosa)</span></div>
+        <div class="fila-audio">
+          <button class="boton-sonar" id="botonSonar"><span class="punto-vivo"></span><span id="textoSonar">Reproducir</span></button>
+          <div class="volumen-caja">
+            <input type="range" id="deslizadorVolumen" min="0" max="100" step="1" value="55" aria-label="Nivel de Monitoreo">
+            <div class="escala-mini"><span>Nivel de Monitoreo</span> <span></span></div>
+          </div>
+        </div>
+        <div class="pista" id="cajaPista"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Modelo Educativo: Respuesta intrínseca del C414 (pasa&#8209;altos del capsulado + presencia + aire, aprox. de la curva publicada) por la proximidad de gradiente de primer orden |Hp| = raíz(1 + (α·c / (2π·f·r))²).<br>
+    α acorde al patrón polar · c = 343 m/s · ADVERETENCIA: Esta no es la caracterización oficial publicada por AKG.
+  </footer>
+</div>
+
+<script>
+var colores={crema:"#FDF8F3",papel:"#FFFCF8",terracota:"#B85C50",salvia:"#9BB08F",madera:"#A67B5B",tinta:"#2C2420"};
+var velocidadSonido=343;
+var frecMin=20;
+var frecMax=20000;
+var mIzq=44,mDer=16,mArr=16,mAba=26;
+
+var listaPatrones=[
+  {nombre:"Omni",alfa:0,corte:20,pres:0.6},
+  {nombre:"Cardioide amplio",alfa:0.34,corte:26,pres:0.9},
+  {nombre:"Cardioide",alfa:0.5,corte:30,pres:1.0},
+  {nombre:"Hipercardioide",alfa:0.75,corte:36,pres:1.05},
+  {nombre:"Bidireccional",alfa:1,corte:40,pres:1.0}
+];
+var listaCaracter=[
+  {sigla:"XLII",presPico:3.0,presCentro:5000,presSigma:0.9,airePico:2.5,aireCentro:11000,aireSigma:0.65},
+  {sigla:"XLS",presPico:1.2,presCentro:5500,presSigma:1.0,airePico:1.0,aireCentro:12000,aireSigma:0.8}
+];
+
+var lienzoRespuesta,pincelRespuesta,anchoResp,altoResp;
+var lienzoEscena,pincelEscena,anchoEsc,altoEsc;
+var deslizadorDistancia,deslizadorVolumen;
+var valorDistancia,valorDistanciaCifra,valorRealce,valorEsquina,etiquetaPatron;
+var botonSonar,textoSonar,cajaPista,cajaPatrones,cajaCaracter;
+
+var distanciaObjetivoCm=15;
+var distanciaMostradaCm=15;
+var patronActual=listaPatrones[2];
+var caracterActual=listaCaracter[0];
+var relacionPixel=1;
+var reduceMovimiento=false;
+
+var dbBajoAct=-6,dbAltoAct=12,dbBajoObj=-6,dbAltoObj=12,pasoDb=6;
+
+var contextoAudio=null;
+var nodoRuido=null;
+var bufferRuido=null;
+var filtroProximidad=null;
+var filtroPresencia=null;
+var filtroAire=null;
+var gananciaMaestra=null;
+var limitador=null;
+var sonando=false;
+
+function traer(id){return document.getElementById(id);}
+function log2(x){return Math.log(x)/Math.LN2;}
+
+function pasaAltos(f,corte,orden){var r2=Math.pow(f/corte,2*orden);return 10*Math.log10(r2/(1+r2));}
+function pasaBajos(f,corte,orden){var r2=Math.pow(f/corte,2*orden);return 10*Math.log10(1/(1+r2));}
+function campana(f,centro,sigma,pico){var x=log2(f/centro);return pico*Math.exp(-(x*x)/(2*sigma*sigma));}
+
+function proximidadDB(f,distanciaMetros,alfa){
+  if(alfa<=0){return 0;}
+  var equis=alfa*velocidadSonido/(2*Math.PI*f*distanciaMetros);
+  return 10*Math.log10(1+equis*equis);
+}
+
+function respuestaMicrofono(f,patron,caracter){
+  var grave=pasaAltos(f,patron.corte,2);
+  var presencia=campana(f,caracter.presCentro,caracter.presSigma,caracter.presPico*patron.pres);
+  var aire=campana(f,caracter.aireCentro,caracter.aireSigma,caracter.airePico);
+  var techo=pasaBajos(f,24000,2);
+  return grave+presencia+aire+techo;
+}
+
+function respuestaTotal(f,distanciaMetros,patron,caracter){
+  return respuestaMicrofono(f,patron,caracter)+proximidadDB(f,distanciaMetros,patron.alfa);
+}
+
+function frecuenciaEsquina(distanciaMetros,alfa){
+  if(alfa<=0){return 0;}
+  return alfa*velocidadSonido/(2*Math.PI*distanciaMetros);
+}
+
+function anchoUtil(){return anchoResp-mIzq-mDer;}
+function altoUtil(){return altoResp-mArr-mAba;}
+
+function frecuenciaAX(f){
+  var proporcion=Math.log(f/frecMin)/Math.log(frecMax/frecMin);
+  return mIzq+proporcion*anchoUtil();
+}
+function dbAY(db){
+  var proporcion=(db-dbBajoAct)/(dbAltoAct-dbBajoAct);
+  return mArr+(1-proporcion)*altoUtil();
+}
+
+function pasoLindo(rango){
+  if(rango<=16){return 3;}
+  if(rango<=34){return 6;}
+  return 9;
+}
+
+function calcularEscala(){
+  var pasos=72;
+  var minimo=999,maximo=-999;
+  var radio=distanciaMostradaCm/100;
+  var s;
+  for(s=0;s<=pasos;s++){
+    var f=frecMin*Math.pow(frecMax/frecMin,s/pasos);
+    var conProx=respuestaTotal(f,radio,patronActual,caracterActual);
+    var intrinseca=respuestaMicrofono(f,patronActual,caracterActual);
+    if(conProx<minimo){minimo=conProx;}
+    if(conProx>maximo){maximo=conProx;}
+    if(intrinseca<minimo){minimo=intrinseca;}
+    if(intrinseca>maximo){maximo=intrinseca;}
+  }
+  var bajo=minimo-2;
+  var alto=maximo+3;
+  if(alto-bajo<14){var medio=(alto+bajo)/2;bajo=medio-7;alto=medio+7;}
+  pasoDb=pasoLindo(alto-bajo);
+  dbBajoObj=Math.floor(bajo/pasoDb)*pasoDb;
+  dbAltoObj=Math.ceil(alto/pasoDb)*pasoDb;
+}
+
+function ajustarLienzo(lienzo,pincel){
+  var rectangulo=lienzo.getBoundingClientRect();
+  relacionPixel=window.devicePixelRatio||1;
+  lienzo.width=Math.round(rectangulo.width*relacionPixel);
+  lienzo.height=Math.round(rectangulo.height*relacionPixel);
+  pincel.setTransform(relacionPixel,0,0,relacionPixel,0,0);
+  return {ancho:rectangulo.width,alto:rectangulo.height};
+}
+
+function reajustarTodo(){
+  var medidaA=ajustarLienzo(lienzoRespuesta,pincelRespuesta);
+  anchoResp=medidaA.ancho;altoResp=medidaA.alto;
+  var medidaB=ajustarLienzo(lienzoEscena,pincelEscena);
+  anchoEsc=medidaB.ancho;altoEsc=medidaB.alto;
+}
+
+function dibujarGrilla(){
+  var marcasFrec=[20,50,100,200,500,1000,2000,5000,10000,20000];
+  var etiquetasFrec={20:"20",100:"100",1000:"1k",10000:"10k",20000:"20k"};
+  pincelRespuesta.font="10px 'JetBrains Mono', monospace";
+  pincelRespuesta.textAlign="center";
+  var f;
+  for(f=0;f<marcasFrec.length;f++){
+    var equis=frecuenciaAX(marcasFrec[f]);
+    pincelRespuesta.strokeStyle="rgba(44,36,32,0.07)";
+    pincelRespuesta.lineWidth=1;
+    pincelRespuesta.beginPath();
+    pincelRespuesta.moveTo(equis,mArr);
+    pincelRespuesta.lineTo(equis,mArr+altoUtil());
+    pincelRespuesta.stroke();
+    if(etiquetasFrec[marcasFrec[f]]){
+      pincelRespuesta.fillStyle="rgba(44,36,32,0.5)";
+      pincelRespuesta.fillText(etiquetasFrec[marcasFrec[f]],equis,mArr+altoUtil()+15);
+    }
+  }
+  pincelRespuesta.textAlign="right";
+  var arranque=Math.ceil(dbBajoAct/pasoDb)*pasoDb;
+  var d;
+  for(d=arranque;d<=dbAltoAct+0.001;d=d+pasoDb){
+    var ye=dbAY(d);
+    var esCero=(Math.abs(d)<0.001);
+    pincelRespuesta.strokeStyle=esCero?"rgba(44,36,32,0.22)":"rgba(44,36,32,0.07)";
+    pincelRespuesta.lineWidth=esCero?1.4:1;
+    pincelRespuesta.beginPath();
+    pincelRespuesta.moveTo(mIzq,ye);
+    pincelRespuesta.lineTo(mIzq+anchoUtil(),ye);
+    pincelRespuesta.stroke();
+    pincelRespuesta.fillStyle="rgba(44,36,32,0.5)";
+    pincelRespuesta.fillText((d>0?"+":"")+d,mIzq-8,ye+3);
+  }
+  pincelRespuesta.textAlign="left";
+  pincelRespuesta.fillStyle="rgba(44,36,32,0.45)";
+  pincelRespuesta.fillText("dB",mIzq-26,mArr-5);
+}
+
+function trazarCurva(evaluar,grosor,color,relleno){
+  var ancho=anchoUtil();
+  pincelRespuesta.beginPath();
+  var px;
+  for(px=0;px<=ancho;px++){
+    var f=frecMin*Math.pow(frecMax/frecMin,px/ancho);
+    var db=evaluar(f);
+    var ye=dbAY(db);
+    if(px===0){pincelRespuesta.moveTo(mIzq,ye);}
+    else{pincelRespuesta.lineTo(mIzq+px,ye);}
+  }
+  if(relleno){
+    var yCero=dbAY(0);
+    pincelRespuesta.lineTo(mIzq+ancho,yCero);
+    pincelRespuesta.lineTo(mIzq,yCero);
+    pincelRespuesta.closePath();
+    pincelRespuesta.fillStyle=relleno;
+    pincelRespuesta.fill();
+    pincelRespuesta.beginPath();
+    for(px=0;px<=ancho;px++){
+      var fo=frecMin*Math.pow(frecMax/frecMin,px/ancho);
+      var dbo=evaluar(fo);
+      var yeo=dbAY(dbo);
+      if(px===0){pincelRespuesta.moveTo(mIzq,yeo);}
+      else{pincelRespuesta.lineTo(mIzq+px,yeo);}
+    }
+  }
+  pincelRespuesta.strokeStyle=color;
+  pincelRespuesta.lineWidth=grosor;
+  pincelRespuesta.lineJoin="round";
+  pincelRespuesta.stroke();
+}
+
+function dibujarRespuesta(){
+  pincelRespuesta.clearRect(0,0,anchoResp,altoResp);
+  dibujarGrilla();
+
+  pincelRespuesta.save();
+  pincelRespuesta.beginPath();
+  pincelRespuesta.rect(mIzq,mArr,anchoUtil(),altoUtil());
+  pincelRespuesta.clip();
+
+  var patron=patronActual;
+  var caracter=caracterActual;
+  var radio=distanciaMostradaCm/100;
+
+  trazarCurva(function(f){return respuestaMicrofono(f,patron,caracter);},1.4,"rgba(155,176,143,0.75)",null);
+  trazarCurva(function(f){return respuestaTotal(f,radio,patron,caracter);},2.6,colores.terracota,"rgba(184,92,80,0.12)");
+
+  var esquina=frecuenciaEsquina(radio,patron.alfa);
+  if(esquina>=frecMin&&esquina<=frecMax){
+    var equisE=frecuenciaAX(esquina);
+    pincelRespuesta.save();
+    pincelRespuesta.setLineDash([4,4]);
+    pincelRespuesta.strokeStyle="rgba(166,123,91,0.75)";
+    pincelRespuesta.lineWidth=1.3;
+    pincelRespuesta.beginPath();
+    pincelRespuesta.moveTo(equisE,mArr);
+    pincelRespuesta.lineTo(equisE,mArr+altoUtil());
+    pincelRespuesta.stroke();
+    pincelRespuesta.restore();
+  }
+  pincelRespuesta.restore();
+
+  if(esquina>=frecMin&&esquina<=frecMax){
+    var equisT=frecuenciaAX(esquina);
+    pincelRespuesta.fillStyle=colores.madera;
+    pincelRespuesta.font="9px 'JetBrains Mono', monospace";
+    pincelRespuesta.textAlign=(equisT>anchoResp-60)?"right":"left";
+    var corrimiento=(equisT>anchoResp-60)?-5:5;
+    pincelRespuesta.fillText("fc",equisT+corrimiento,mArr+10);
+  }
+
+  pincelRespuesta.textAlign="left";
+  pincelRespuesta.font="9px 'JetBrains Mono', monospace";
+  pincelRespuesta.fillStyle="rgba(155,176,143,0.95)";
+  pincelRespuesta.fillText("Campo Lejano (Micrófono)",mIzq+8,mArr+altoUtil()-8);
+  pincelRespuesta.fillStyle=colores.terracota;
+  pincelRespuesta.fillText("Con Efecto Proximidad",mIzq+8,mArr+altoUtil()-20);
+}
+
+function redondear(pincel,x,y,ancho,alto,radio){
+  pincel.beginPath();
+  pincel.moveTo(x+radio,y);
+  pincel.arcTo(x+ancho,y,x+ancho,y+alto,radio);
+  pincel.arcTo(x+ancho,y+alto,x,y+alto,radio);
+  pincel.arcTo(x,y+alto,x,y,radio);
+  pincel.arcTo(x,y,x+ancho,y,radio);
+  pincel.closePath();
+}
+
+function indiceDePatron(){
+  var i;
+  for(i=0;i<listaPatrones.length;i++){
+    if(listaPatrones[i]===patronActual){return i;}
+  }
+  return 0;
+}
+
+function dibujarFuente(cx,cy,calor){
+  pincelEscena.save();
+  var cajaAncho=38;
+  var cajaAlto=64;
+  var cajaTop=cy-34;
+  var cuerpo=pincelEscena.createLinearGradient(cx-cajaAncho/2,0,cx+cajaAncho/2,0);
+  cuerpo.addColorStop(0,"#332D28");
+  cuerpo.addColorStop(0.5,"#4A433C");
+  cuerpo.addColorStop(1,"#2A2420");
+  pincelEscena.fillStyle=cuerpo;
+  redondear(pincelEscena,cx-cajaAncho/2,cajaTop,cajaAncho,cajaAlto,6);
+  pincelEscena.fill();
+  pincelEscena.strokeStyle="rgba(20,16,12,0.55)";
+  pincelEscena.lineWidth=1.2;
+  redondear(pincelEscena,cx-cajaAncho/2,cajaTop,cajaAncho,cajaAlto,6);
+  pincelEscena.stroke();
+  pincelEscena.fillStyle="#9A948B";
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cy-18,5.5,0,Math.PI*2);
+  pincelEscena.fill();
+  pincelEscena.fillStyle="#2A2420";
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cy-18,2.4,0,Math.PI*2);
+  pincelEscena.fill();
+  pincelEscena.fillStyle="#1E1915";
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cy+8,16,0,Math.PI*2);
+  pincelEscena.fill();
+  pincelEscena.strokeStyle="rgba(20,16,12,0.7)";
+  pincelEscena.lineWidth=2;
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cy+8,16,0,Math.PI*2);
+  pincelEscena.stroke();
+  var oro=pincelEscena.createRadialGradient(cx-4,cy+4,1,cx,cy+8,15);
+  oro.addColorStop(0,"#D3AC6A");
+  oro.addColorStop(0.55,"#9A7642");
+  oro.addColorStop(1,"#3A2E1C");
+  pincelEscena.fillStyle=oro;
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cy+8,10,0,Math.PI*2);
+  pincelEscena.fill();
+  pincelEscena.fillStyle="#3A2E1C";
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cy+8,4,0,Math.PI*2);
+  pincelEscena.fill();
+  pincelEscena.restore();
+  var onda;
+  for(onda=1;onda<=4;onda++){
+    var radioOnda=24+onda*14;
+    var fuerza=(0.5-onda*0.09)*(0.55+calor*0.5);
+    pincelEscena.strokeStyle="rgba(184,92,80,"+fuerza+")";
+    pincelEscena.lineWidth=1.9;
+    pincelEscena.beginPath();
+    pincelEscena.arc(cx+14,cy+8,radioOnda,-Math.PI*0.42,Math.PI*0.42);
+    pincelEscena.stroke();
+  }
+  pincelEscena.fillStyle="rgba(44,36,32,0.55)";
+  pincelEscena.font="10px 'JetBrains Mono', monospace";
+  pincelEscena.textAlign="center";
+  pincelEscena.fillText("Fuente Sonora",cx,cy+46);
+}
+
+function dibujarMicC414(cx,yBase,ancho,alto,calor,indice,sigla){
+  var mitad=ancho/2;
+  var yTop=yBase-alto;
+  var grilleAlto=alto*0.4;
+  var grilleBot=yTop+grilleAlto;
+  var cyCapsula=yTop+grilleAlto*0.5;
+
+  pincelEscena.fillStyle="rgba(44,36,32,0.13)";
+  pincelEscena.beginPath();
+  pincelEscena.ellipse(cx,yBase+34,30,7,0,0,Math.PI*2);
+  pincelEscena.fill();
+
+  pincelEscena.strokeStyle="#8A857C";
+  pincelEscena.lineWidth=5;
+  pincelEscena.beginPath();
+  pincelEscena.moveTo(cx,yBase+4);
+  pincelEscena.lineTo(cx,yBase+30);
+  pincelEscena.stroke();
+  var pie=pincelEscena.createLinearGradient(cx-24,0,cx+24,0);
+  pie.addColorStop(0,"#7A756C");
+  pie.addColorStop(0.5,"#C7C2B8");
+  pie.addColorStop(1,"#7A756C");
+  pincelEscena.fillStyle=pie;
+  pincelEscena.beginPath();
+  pincelEscena.ellipse(cx,yBase+31,24,5,0,0,Math.PI*2);
+  pincelEscena.fill();
+
+  var degradado=pincelEscena.createLinearGradient(cx-mitad,0,cx+mitad,0);
+  degradado.addColorStop(0,"#847F76");
+  degradado.addColorStop(0.32,"#D9D4CA");
+  degradado.addColorStop(0.6,"#B7B2A8");
+  degradado.addColorStop(1,"#7C776E");
+  pincelEscena.fillStyle=degradado;
+  redondear(pincelEscena,cx-mitad,yTop,ancho,alto,8);
+  pincelEscena.fill();
+
+  var brillo=pincelEscena.createLinearGradient(cx-mitad,0,cx-mitad+ancho*0.5,0);
+  brillo.addColorStop(0,"rgba(255,252,248,0)");
+  brillo.addColorStop(0.5,"rgba(255,252,248,0.55)");
+  brillo.addColorStop(1,"rgba(255,252,248,0)");
+  pincelEscena.fillStyle=brillo;
+  pincelEscena.fillRect(cx-mitad+ancho*0.22,grilleBot+3,ancho*0.14,alto-grilleAlto-8);
+
+  pincelEscena.save();
+  redondear(pincelEscena,cx-mitad+3,yTop+3,ancho-6,grilleAlto-3,7);
+  pincelEscena.clip();
+  var gr=pincelEscena.createLinearGradient(0,yTop,0,grilleBot);
+  gr.addColorStop(0,"#3C3630");
+  gr.addColorStop(0.5,"#4C453E");
+  gr.addColorStop(1,"#302B27");
+  pincelEscena.fillStyle=gr;
+  pincelEscena.fillRect(cx-mitad,yTop,ancho,grilleAlto);
+  var resplandor=pincelEscena.createRadialGradient(cx,cyCapsula,2,cx,cyCapsula,ancho*0.7);
+  resplandor.addColorStop(0,"rgba(184,92,80,"+(0.12+calor*0.6)+")");
+  resplandor.addColorStop(1,"rgba(184,92,80,0)");
+  pincelEscena.fillStyle=resplandor;
+  pincelEscena.fillRect(cx-mitad,yTop,ancho,grilleAlto);
+  var k;
+  pincelEscena.lineWidth=1;
+  for(k=-grilleAlto;k<ancho+grilleAlto;k=k+5){
+    pincelEscena.strokeStyle="rgba(0,0,0,0.30)";
+    pincelEscena.beginPath();
+    pincelEscena.moveTo(cx-mitad+k,yTop);
+    pincelEscena.lineTo(cx-mitad+k-grilleAlto,grilleBot);
+    pincelEscena.stroke();
+    pincelEscena.strokeStyle="rgba(255,250,243,0.10)";
+    pincelEscena.beginPath();
+    pincelEscena.moveTo(cx-mitad+k,yTop);
+    pincelEscena.lineTo(cx-mitad+k+grilleAlto,grilleBot);
+    pincelEscena.stroke();
+  }
+  var oro=pincelEscena.createRadialGradient(cx-3,cyCapsula-3,1,cx,cyCapsula,ancho*0.3);
+  oro.addColorStop(0,"#D3AC6A");
+  oro.addColorStop(1,"#7E5F32");
+  pincelEscena.fillStyle=oro;
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cyCapsula,ancho*0.28,0,Math.PI*2);
+  pincelEscena.fill();
+  pincelEscena.strokeStyle="rgba(20,16,12,0.6)";
+  pincelEscena.lineWidth=2;
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,cyCapsula,ancho*0.28,0,Math.PI*2);
+  pincelEscena.stroke();
+  pincelEscena.restore();
+
+  pincelEscena.strokeStyle="rgba(44,36,32,0.5)";
+  pincelEscena.lineWidth=1.4;
+  redondear(pincelEscena,cx-mitad+3,yTop+3,ancho-6,grilleAlto-3,7);
+  pincelEscena.stroke();
+
+  pincelEscena.strokeStyle="rgba(44,36,32,0.28)";
+  pincelEscena.lineWidth=1;
+  pincelEscena.beginPath();
+  pincelEscena.moveTo(cx-mitad+4,grilleBot+3);
+  pincelEscena.lineTo(cx+mitad-4,grilleBot+3);
+  pincelEscena.stroke();
+
+  var panelY=grilleBot+alto*0.12;
+  var cantidad=listaPatrones.length;
+  var sep=(ancho-16)/(cantidad-1);
+  var e;
+  for(e=0;e<cantidad;e++){
+    var lx=cx-mitad+8+e*sep;
+    var encendido=(e===indice);
+    pincelEscena.save();
+    if(encendido){pincelEscena.shadowColor=colores.terracota;pincelEscena.shadowBlur=7;}
+    pincelEscena.fillStyle=encendido?colores.terracota:"rgba(44,36,32,0.26)";
+    pincelEscena.beginPath();
+    pincelEscena.arc(lx,panelY,2.6,0,Math.PI*2);
+    pincelEscena.fill();
+    pincelEscena.restore();
+  }
+  var byY=panelY+9;
+  pincelEscena.fillStyle="rgba(44,36,32,0.55)";
+  redondear(pincelEscena,cx-mitad+8,byY,11,6,2);
+  pincelEscena.fill();
+  redondear(pincelEscena,cx+mitad-19,byY,11,6,2);
+  pincelEscena.fill();
+  pincelEscena.fillStyle="rgba(44,36,32,0.6)";
+  pincelEscena.font="6px 'JetBrains Mono', monospace";
+  pincelEscena.textAlign="center";
+  pincelEscena.fillText("414 "+sigla,cx,byY+15);
+
+  pincelEscena.fillStyle="#544C44";
+  redondear(pincelEscena,cx-mitad-2,yBase-alto*0.14,ancho+4,alto*0.14,4);
+  pincelEscena.fill();
+  pincelEscena.strokeStyle="rgba(20,16,12,0.4)";
+  pincelEscena.lineWidth=1;
+  redondear(pincelEscena,cx-mitad-2,yBase-alto*0.14,ancho+4,alto*0.14,4);
+  pincelEscena.stroke();
+  pincelEscena.fillStyle="#6E655C";
+  pincelEscena.beginPath();
+  pincelEscena.arc(cx,yBase+2,5,0,Math.PI*2);
+  pincelEscena.fill();
+
+  pincelEscena.fillStyle="rgba(44,36,32,0.55)";
+  pincelEscena.font="10px 'JetBrains Mono', monospace";
+  pincelEscena.textAlign="center";
+  pincelEscena.fillText("Transductor",cx,yBase+48);
+}
+
+function dibujarEscena(){
+  pincelEscena.clearRect(0,0,anchoEsc,altoEsc);
+  var ejeY=72;
+  var equisFuente=46;
+  var radio=distanciaMostradaCm/100;
+  var calor=Math.min(proximidadDB(80,radio,patronActual.alfa)/22,1);
+  var proporcion=(distanciaMostradaCm-2)/(200-2);
+  var extremo=anchoEsc-30;
+  var equisMic=118+proporcion*(extremo-118);
+  if(equisMic>extremo){equisMic=extremo;}
+  var grilleIzq=equisMic-16;
+
+  pincelEscena.strokeStyle="rgba(166,123,91,0.6)";
+  pincelEscena.setLineDash([5,4]);
+  pincelEscena.lineWidth=1.2;
+  pincelEscena.beginPath();
+  pincelEscena.moveTo(equisFuente+18,ejeY);
+  pincelEscena.lineTo(grilleIzq-4,ejeY);
+  pincelEscena.stroke();
+  pincelEscena.setLineDash([]);
+
+  dibujarFuente(equisFuente,ejeY,calor);
+  dibujarMicC414(equisMic,155,32,104,calor,indiceDePatron(),caracterActual.sigla);
+
+  var medioX=(equisFuente+grilleIzq)/2;
+  var texto=Math.round(distanciaMostradaCm)+" cm";
+  pincelEscena.font="11px 'JetBrains Mono', monospace";
+  var anchoTexto=pincelEscena.measureText(texto).width;
+  pincelEscena.fillStyle=colores.crema;
+  redondear(pincelEscena,medioX-anchoTexto/2-6,ejeY-9,anchoTexto+12,18,9);
+  pincelEscena.fill();
+  pincelEscena.strokeStyle="rgba(166,123,91,0.45)";
+  pincelEscena.lineWidth=1;
+  redondear(pincelEscena,medioX-anchoTexto/2-6,ejeY-9,anchoTexto+12,18,9);
+  pincelEscena.stroke();
+  pincelEscena.fillStyle=colores.madera;
+  pincelEscena.textAlign="center";
+  pincelEscena.textBaseline="middle";
+  pincelEscena.fillText(texto,medioX,ejeY);
+  pincelEscena.textBaseline="alphabetic";
+}
+
+function armarRuidoRosa(contexto){
+  var segundos=3;
+  var largo=Math.floor(contexto.sampleRate*segundos);
+  var buffer=contexto.createBuffer(1,largo,contexto.sampleRate);
+  var datos=buffer.getChannelData(0);
+  var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  var n;
+  for(n=0;n<largo;n++){
+    var blanco=Math.random()*2-1;
+    b0=0.99886*b0+blanco*0.0555179;
+    b1=0.99332*b1+blanco*0.0750759;
+    b2=0.96900*b2+blanco*0.1538520;
+    b3=0.86650*b3+blanco*0.3104856;
+    b4=0.55000*b4+blanco*0.5329522;
+    b5=-0.7616*b5-blanco*0.0168980;
+    var rosa=b0+b1+b2+b3+b4+b5+b6+blanco*0.5362;
+    b6=blanco*0.115926;
+    datos[n]=rosa*0.11;
+  }
+  return buffer;
+}
+
+function aplicarVoz(){
+  if(!contextoAudio||!filtroPresencia){return;}
+  var ahora=contextoAudio.currentTime;
+  filtroPresencia.frequency.setTargetAtTime(caracterActual.presCentro,ahora,0.03);
+  filtroPresencia.gain.setTargetAtTime(caracterActual.presPico*patronActual.pres,ahora,0.03);
+  filtroAire.frequency.setTargetAtTime(caracterActual.aireCentro,ahora,0.03);
+  filtroAire.gain.setTargetAtTime(caracterActual.airePico,ahora,0.03);
+}
+
+function actualizarFiltro(){
+  if(!contextoAudio||!filtroProximidad){return;}
+  var radio=distanciaMostradaCm/100;
+  var ganancia=proximidadDB(45,radio,patronActual.alfa);
+  if(ganancia>20){ganancia=20;}
+  var esquina=frecuenciaEsquina(radio,patronActual.alfa);
+  if(esquina<60){esquina=60;}
+  if(esquina>320){esquina=320;}
+  var ahora=contextoAudio.currentTime;
+  filtroProximidad.gain.setTargetAtTime(ganancia,ahora,0.04);
+  filtroProximidad.frequency.setTargetAtTime(esquina,ahora,0.04);
+}
+
+function arrancarSonido(){
+  if(!contextoAudio){
+    var Constructor=window.AudioContext||window.webkitAudioContext;
+    contextoAudio=new Constructor();
+    bufferRuido=armarRuidoRosa(contextoAudio);
+    filtroProximidad=contextoAudio.createBiquadFilter();
+    filtroProximidad.type="lowshelf";
+    filtroProximidad.frequency.value=180;
+    filtroProximidad.gain.value=0;
+    filtroPresencia=contextoAudio.createBiquadFilter();
+    filtroPresencia.type="peaking";
+    filtroPresencia.Q.value=1.1;
+    filtroAire=contextoAudio.createBiquadFilter();
+    filtroAire.type="peaking";
+    filtroAire.Q.value=1.4;
+    gananciaMaestra=contextoAudio.createGain();
+    gananciaMaestra.gain.value=parseInt(deslizadorVolumen.value,10)/100*0.9;
+    limitador=contextoAudio.createDynamicsCompressor();
+    limitador.threshold.value=-8;
+    limitador.knee.value=6;
+    limitador.ratio.value=12;
+    limitador.attack.value=0.003;
+    limitador.release.value=0.15;
+    filtroProximidad.connect(filtroPresencia);
+    filtroPresencia.connect(filtroAire);
+    filtroAire.connect(gananciaMaestra);
+    gananciaMaestra.connect(limitador);
+    limitador.connect(contextoAudio.destination);
+    aplicarVoz();
+  }
+  if(contextoAudio.state==="suspended"){contextoAudio.resume();}
+  nodoRuido=contextoAudio.createBufferSource();
+  nodoRuido.buffer=bufferRuido;
+  nodoRuido.loop=true;
+  nodoRuido.connect(filtroProximidad);
+  nodoRuido.start();
+  sonando=true;
+  actualizarFiltro();
+  aplicarVoz();
+  botonSonar.classList.add("andando");
+  textoSonar.textContent="Detener";
+}
+
+function frenarSonido(){
+  if(nodoRuido){
+    try{nodoRuido.stop();}catch(errorParada){}
+    nodoRuido.disconnect();
+    nodoRuido=null;
+  }
+  sonando=false;
+  botonSonar.classList.remove("andando");
+  textoSonar.textContent="Sonar";
+}
+
+function alternarSonido(){
+  if(sonando){frenarSonido();}
+  else{arrancarSonido();}
+}
+
+function refrescarLecturas(){
+  var radio=distanciaMostradaCm/100;
+  var realce100=proximidadDB(100,radio,patronActual.alfa);
+  var esquina=frecuenciaEsquina(radio,patronActual.alfa);
+  valorRealce.innerHTML=realce100.toFixed(1)+"<small> dB</small>";
+  if(esquina<=0){valorEsquina.innerHTML="&mdash;";}
+  else if(esquina>=1000){valorEsquina.innerHTML=(esquina/1000).toFixed(2)+"<small> kHz</small>";}
+  else{valorEsquina.innerHTML=Math.round(esquina)+"<small> Hz</small>";}
+  valorDistanciaCifra.innerHTML=Math.round(distanciaMostradaCm)+"<small> cm</small>";
+}
+
+function armarPista(){
+  var radio=distanciaMostradaCm/100;
+  var realce100=proximidadDB(100,radio,patronActual.alfa);
+  if(patronActual.alfa<=0){
+    cajaPista.innerHTML="En omni el C414 trabaja por <strong>presión</strong>, así que no hay proximidad: la curva presenta su respuesta nominal, independientemente de la distancia.";
+    return;
+  }
+  if(distanciaMostradaCm<=8){
+    cajaPista.innerHTML="Cercano a la Fuente. El incremento de graves se dispara "+realce100.toFixed(1)+"&nbsp;dB a 100&nbsp;Hz: la carga de graves buscada en locuciónes, o lo que atenuamos con un pasa&#8209;altos.";
+    return;
+  }
+  if(distanciaMostradaCm>=120){
+    cajaPista.innerHTML="Mayor distancia a la Fuente: la curva se aproxima a la respuesta nominal del C414 ("+realce100.toFixed(1)+"&nbsp;dB a 100&nbsp;Hz). No hay impacto del efecto proximidad.";
+    return;
+  }
+  cajaPista.innerHTML="A "+Math.round(distanciaMostradaCm)+"&nbsp;cm el comportamiento a 100&nbsp;Hz es de "+realce100.toFixed(1)+"&nbsp;dB. A mayor incidencia gradiente en el patrón, máyor incremento de graves.";
+}
+
+function refrescarEtiqueta(){
+  etiquetaPatron.textContent=patronActual.nombre+" · "+caracterActual.sigla;
+}
+
+function bucleDeAnimacion(){
+  var diferencia=distanciaObjetivoCm-distanciaMostradaCm;
+  if(reduceMovimiento||Math.abs(diferencia)<0.05){distanciaMostradaCm=distanciaObjetivoCm;}
+  else{distanciaMostradaCm=distanciaMostradaCm+diferencia*0.2;}
+
+  calcularEscala();
+  if(reduceMovimiento){dbBajoAct=dbBajoObj;dbAltoAct=dbAltoObj;}
+  else{
+    dbBajoAct=dbBajoAct+(dbBajoObj-dbBajoAct)*0.14;
+    dbAltoAct=dbAltoAct+(dbAltoObj-dbAltoAct)*0.14;
+  }
+
+  dibujarRespuesta();
+  dibujarEscena();
+  refrescarLecturas();
+  if(sonando){actualizarFiltro();}
+  window.requestAnimationFrame(bucleDeAnimacion);
+}
+
+function construirPatrones(){
+  var p;
+  for(p=0;p<listaPatrones.length;p++){
+    var boton=document.createElement("button");
+    boton.type="button";
+    boton.className=(listaPatrones[p]===patronActual)?"chip activo":"chip";
+    boton.textContent=listaPatrones[p].nombre;
+    boton.setAttribute("data-indice",p);
+    boton.onclick=function(){
+      patronActual=listaPatrones[parseInt(this.getAttribute("data-indice"),10)];
+      var hermanos=cajaPatrones.getElementsByTagName("button");
+      var h;
+      for(h=0;h<hermanos.length;h++){hermanos[h].className="chip";}
+      this.className="chip activo";
+      refrescarEtiqueta();
+      armarPista();
+      aplicarVoz();
+    };
+    cajaPatrones.appendChild(boton);
+  }
+}
+
+function construirCaracter(){
+  var q;
+  for(q=0;q<listaCaracter.length;q++){
+    var boton=document.createElement("button");
+    boton.type="button";
+    boton.className=(listaCaracter[q]===caracterActual)?"chip chico activo":"chip chico";
+    boton.textContent="C414 "+listaCaracter[q].sigla;
+    boton.setAttribute("data-indice",q);
+    boton.onclick=function(){
+      caracterActual=listaCaracter[parseInt(this.getAttribute("data-indice"),10)];
+      var hermanos=cajaCaracter.getElementsByTagName("button");
+      var h;
+      for(h=0;h<hermanos.length;h++){hermanos[h].className="chip chico";}
+      this.className="chip chico activo";
+      refrescarEtiqueta();
+      aplicarVoz();
+    };
+    cajaCaracter.appendChild(boton);
+  }
+}
+
+function arrancar(){
+  lienzoRespuesta=traer("lienzoRespuesta");
+  pincelRespuesta=lienzoRespuesta.getContext("2d");
+  lienzoEscena=traer("lienzoEscena");
+  pincelEscena=lienzoEscena.getContext("2d");
+  deslizadorDistancia=traer("deslizadorDistancia");
+  deslizadorVolumen=traer("deslizadorVolumen");
+  valorDistancia=traer("valorDistancia");
+  valorDistanciaCifra=traer("valorDistanciaCifra");
+  valorRealce=traer("valorRealce");
+  valorEsquina=traer("valorEsquina");
+  etiquetaPatron=traer("etiquetaPatron");
+  botonSonar=traer("botonSonar");
+  textoSonar=traer("textoSonar");
+  cajaPista=traer("cajaPista");
+  cajaPatrones=traer("cajaPatrones");
+  cajaCaracter=traer("cajaCaracter");
+
+  reduceMovimiento=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  reajustarTodo();
+  construirPatrones();
+  construirCaracter();
+  refrescarEtiqueta();
+
+  deslizadorDistancia.oninput=function(){
+    distanciaObjetivoCm=parseInt(this.value,10);
+    valorDistancia.innerHTML=distanciaObjetivoCm+"<small> cm</small>";
+    armarPista();
+  };
+  deslizadorVolumen.oninput=function(){
+    if(gananciaMaestra){gananciaMaestra.gain.setTargetAtTime(parseInt(this.value,10)/100*0.9,contextoAudio.currentTime,0.02);}
+  };
+  botonSonar.onclick=function(){alternarSonido();};
+
+  window.addEventListener("resize",function(){reajustarTodo();});
+
+  armarPista();
+  bucleDeAnimacion();
+}
+
+if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",arrancar);}
+else{arrancar();}
+</script>
+</body>
+</html>
